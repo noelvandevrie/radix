@@ -249,6 +249,48 @@ final class SignupListOverviewRowTest extends TestCase
         }
     }
 
+    public function testAnExternalListOnlyHasBasicsStepAndExternalChip(): void
+    {
+        $list = new SignupList();
+        $list->name->updateValues(
+            'Extern',
+            'External',
+        );
+        $list->openDate = new DateTimeImmutable('+1 day');
+        $list->closeDate = new DateTimeImmutable('+2 days');
+        $list->onlyGEWIS = true;
+        $list->externalUrl = 'https://example.org/form';
+        $list->limitedCapacity = true;
+        $list->capacity = 10;
+        $list->addField($this->question('Ignored'));
+
+        $row = SignupListOverviewRow::fromSignupList(
+            $list,
+            1,
+            false,
+            self::LANGUAGES,
+            $this->translator(),
+        );
+
+        self::assertSame(
+            [
+                'Members only',
+                'External sign-up',
+            ],
+            $row->chips,
+        );
+        self::assertSame(
+            [
+                [
+                    'step' => SignupListSection::Basics->keyFor($list),
+                    'label' => 'Basics',
+                    'done' => true,
+                ],
+            ],
+            $row->steps,
+        );
+    }
+
     private function question(string $name): SignupField
     {
         $field = new SignupField();

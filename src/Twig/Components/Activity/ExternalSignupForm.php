@@ -199,6 +199,7 @@ final class ExternalSignupForm
         if (
             $this->security->isGranted(UserRoles::User->value)
             || $this->signupList->onlyGEWIS
+            || $this->signupList->isExternal()
             || !$this->signupList->isOpen()
             || $this->signupList->getActivity()->isFrozen()
             || $this->signupList->getActivity()->getLiveRevision() !== $this->signupList->revision

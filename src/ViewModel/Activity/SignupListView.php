@@ -57,6 +57,8 @@ final readonly class SignupListView
         public array $fieldNames,
         public array $rows,
         public array $priority = [],
+        public bool $isExternal = false,
+        public ?string $externalUrl = null,
     ) {
     }
 
@@ -133,6 +135,8 @@ final readonly class SignupListView
             }
         }
 
+        $isExternal = $signupList->isExternal();
+
         return new self(
             listId: (int) $signupList->id,
             activityId: (int) $signupList->getActivity()->id,
@@ -162,6 +166,10 @@ final readonly class SignupListView
                 $signupList,
                 $translator,
             ),
+            isExternal: $isExternal,
+            externalUrl: $isExternal && ($canViewDetails || !$signupList->onlyGEWIS)
+                ? $signupList->externalUrl
+                : null,
         );
     }
 }

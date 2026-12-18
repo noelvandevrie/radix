@@ -40,6 +40,7 @@ use function in_array;
 use function is_array;
 use function sprintf;
 use function strval;
+use function trim;
 use function usort;
 
 use const PHP_INT_MAX;
@@ -54,6 +55,7 @@ use const PHP_INT_MAX;
  *     closeDate: ?DateTimeImmutable,
  *     onlyGEWIS: bool,
  *     displaySubscribedNumber: bool,
+ *     externalUrl: ?string,
  *     limitedCapacity: bool,
  *     capacity: ?int,
  *     allocationMethod: string,
@@ -84,6 +86,7 @@ use const PHP_INT_MAX;
  *     closeDate: ?string,
  *     onlyGEWIS: bool,
  *     displaySubscribedNumber: bool,
+ *     externalUrl: ?string,
  *     limitedCapacity: bool,
  *     capacity: ?int,
  *     allocationMethod: string,
@@ -193,6 +196,15 @@ class SignupList
      */
     #[Column(type: Types::BOOLEAN)]
     public bool $displaySubscribedNumber = false;
+
+    /**
+     * External platform URL for sign-ups. When set, radix links to this URL instead of collecting sign-ups itself.
+     */
+    #[Column(
+        type: Types::STRING,
+        nullable: true,
+    )]
+    public ?string $externalUrl = null;
 
     /**
      * Whether the list has limited capacity, in which case users are shown a warning.
@@ -608,6 +620,15 @@ class SignupList
     }
 
     /**
+     * Whether sign-ups for this list are handled on an external platform instead of radix.
+     */
+    public function isExternal(): bool
+    {
+        return null !== $this->externalUrl
+            && '' !== trim($this->externalUrl);
+    }
+
+    /**
      * Whether the sign-up list period is now. This does not mean signing up is possible: that also depends on the
      * approval status of the activity.
      */
@@ -663,7 +684,10 @@ class SignupList
      */
     public function getAutoDrawAt(): ?DateTimeImmutable
     {
-        if (!$this->limitedCapacity) {
+        if (
+            $this->isExternal()
+            || !$this->limitedCapacity
+        ) {
             return null;
         }
 
@@ -1098,6 +1122,7 @@ class SignupList
             'closeDate' => $this->closeDate,
             'onlyGEWIS' => $this->onlyGEWIS,
             'displaySubscribedNumber' => $this->displaySubscribedNumber,
+            'externalUrl' => $this->externalUrl,
             'limitedCapacity' => $this->limitedCapacity,
             'capacity' => $this->capacity,
             'allocationMethod' => $this->allocationMethod->value,
@@ -1141,6 +1166,7 @@ class SignupList
             'closeDate' => $this->closeDate?->format(DateTimeInterface::ATOM),
             'onlyGEWIS' => $this->onlyGEWIS,
             'displaySubscribedNumber' => $this->displaySubscribedNumber,
+            'externalUrl' => $this->externalUrl,
             'limitedCapacity' => $this->limitedCapacity,
             'capacity' => $this->capacity,
             'allocationMethod' => $this->allocationMethod->value,

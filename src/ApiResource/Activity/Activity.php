@@ -38,6 +38,8 @@ use App\State\Api\ApiVersion;
  *     openDate: string,
  *     closeDate: string,
  *     onlyGEWIS: bool,
+ *     isExternal: bool,
+ *     externalUrl: string|null,
  *     limitedCapacity: bool,
  *     capacity: int|null,
  * }
@@ -237,7 +239,9 @@ final readonly class Activity
         public array $labels = [],
         #[ApiProperty(
             description: 'The sign-up lists of the live revision, with the window each is open for. Empty when the '
-                . 'activity is not signed up for. `capacity` is only meaningful with `limitedCapacity`.',
+                . 'activity is not signed up for. `capacity` is only meaningful with `limitedCapacity`. When '
+                . '`isExternal` is true, sign-ups happen on an external platform; `externalUrl` is only populated '
+                . 'when the list is not `onlyGEWIS`.',
             openapiContext: [
                 'type' => 'array',
                 'items' => [
@@ -254,6 +258,13 @@ final readonly class Activity
                             'format' => 'date-time',
                         ],
                         'onlyGEWIS' => ['type' => 'boolean'],
+                        'isExternal' => ['type' => 'boolean'],
+                        'externalUrl' => [
+                            'type' => [
+                                'string',
+                                'null',
+                            ],
+                        ],
                         'limitedCapacity' => ['type' => 'boolean'],
                         'capacity' => [
                             'type' => [

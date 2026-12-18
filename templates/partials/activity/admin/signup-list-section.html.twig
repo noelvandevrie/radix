@@ -13,7 +13,7 @@
 {% endif %}
 
 {% if 'basics' == section %}
-    <div class="row">
+    <div class="row" data-controller="signup-list">
         <div class="col-md-6">
             <div class="panel">
                 <div class="panel-heading">
@@ -51,12 +51,28 @@
         <div class="col-md-6">
             <div class="panel">
                 <div class="panel-heading">
+                    <h3>{{ 'External sign-up'|trans }}</h3>
+                    <p class="text-muted small mb-0">{{ 'Optionally link to an external website instead of collecting sign-ups here.'|trans }}</p>
+                </div>
+                <div class="panel-body">
+                    {{ form_row(fields.externalUrl, {'attr': {
+                        'data-signup-list-target': 'externalUrl',
+                        'data-action': 'input->signup-list#apply change->signup-list#apply',
+                    }}) }}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="panel">
+                <div class="panel-heading">
                     <h3>{{ 'Visibility'|trans }}</h3>
                     <p class="text-muted small mb-0">{{ 'Who may sign up, and what other people are shown about the list.'|trans }}</p>
                 </div>
                 <div class="panel-body">
                     {{ form_row(fields.onlyGEWIS) }}
-                    {{ form_row(fields.displaySubscribedNumber) }}
+                    <div data-signup-list-target="internalOnly">
+                        {{ form_row(fields.displaySubscribedNumber) }}
+                    </div>
                     {{ form_row(fields.promoted) }}
                 </div>
             </div>

@@ -107,7 +107,7 @@ class ActivityFlowType extends AbstractStepperFlowType
         );
 
         foreach (self::listsOf($options) as $list) {
-            foreach (SignupListSection::order() as $section) {
+            foreach (SignupListSection::orderFor($list) as $section) {
                 $builder->addStep(
                     self::listStep(
                         $list,
@@ -150,7 +150,7 @@ class ActivityFlowType extends AbstractStepperFlowType
                 ];
 
                 foreach (self::listsOf($options) as $list) {
-                    foreach (SignupListSection::order() as $section) {
+                    foreach (SignupListSection::orderFor($list) as $section) {
                         $labels[self::listStep(
                             $list,
                             $section,
@@ -169,7 +169,7 @@ class ActivityFlowType extends AbstractStepperFlowType
                 $position = 0;
                 foreach (self::listsOf($options) as $list) {
                     ++$position;
-                    foreach (SignupListSection::order() as $section) {
+                    foreach (SignupListSection::orderFor($list) as $section) {
                         $groups[self::listStep(
                             $list,
                             $section,

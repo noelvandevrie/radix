@@ -79,6 +79,10 @@ final readonly class SignupPeopleView
         $signupCount = 0;
 
         foreach ($signupLists as $signupList) {
+            if ($signupList->isExternal()) {
+                continue;
+            }
+
             $listId = $signupList->id ?? 0;
             $listName = $signupList->name->getText($language) ?? '';
             $limited = $signupList->limitedCapacity;

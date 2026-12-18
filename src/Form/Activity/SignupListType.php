@@ -68,6 +68,7 @@ class SignupListType extends AbstractType
     private const array FROZEN_FIELDS = [
         'openDate',
         'onlyGEWIS',
+        'externalUrl',
         'limitedCapacity',
         'fields',
     ];
@@ -131,6 +132,10 @@ class SignupListType extends AbstractType
             $builder->addEventListener(
                 FormEvents::POST_SET_DATA,
                 $this->disableCloseDateWhenClosed(...),
+            );
+            $builder->addEventListener(
+                FormEvents::POST_SUBMIT,
+                $this->clearInapplicableForExternal(...),
             );
         }
 
@@ -197,6 +202,24 @@ class SignupListType extends AbstractType
                 [
                     'label' => t('Promoted'),
                     'required' => false,
+                ],
+            )
+            ->add(
+                'externalUrl',
+                UrlType::class,
+                [
+                    'label' => t('External sign-up URL'),
+                    'help' => t('Leave empty for sign-ups on this website. When set, visitors get a link instead.'),
+                    'required' => false,
+                    'constraints' => [
+                        new Url(
+                            message: 'Enter a valid URL (starting with http:// or https://).',
+                            protocols: [
+                                'http',
+                                'https',
+                            ],
+                        ),
+                    ],
                 ],
             );
     }
@@ -976,6 +999,51 @@ class SignupListType extends AbstractType
     {
         return (bool) $list?->isDrawLocked()
             || (bool) $list?->liveCounterpart()?->isDrawLocked();
+    }
+
+    /**
+     * Drop settings that do not apply once a list points to an external sign-up URL, so stale config is not carried
+     * into later revisions. Skipped if the URL field itself failed validation or if the list already has sign-ups.
+     */
+    private function clearInapplicableForExternal(FormEvent $event): void
+    {
+        $list = $event->getData();
+        $form = $event->getForm();
+        if (
+            !$list instanceof SignupList
+            || !$list->isExternal()
+            || $this->hasLiveSignUps($list)
+            || !$form->has('externalUrl')
+            || !$form->get('externalUrl')->isValid()
+        ) {
+            return;
+        }
+
+        $list->displaySubscribedNumber = false;
+        $list->limitedCapacity = false;
+        $list->capacity = null;
+        $list->allocationMethod = AllocationMethod::FirstComeFirstServed;
+        $list->drawCutoffRule = null;
+        $list->drawCutoffAt = null;
+        $list->drawAfterDurationHours = null;
+        $list->externalPolicyUrl = null;
+        $list->externalForceOrdering = false;
+        $list->externalPaymentByExternal = false;
+        $list->customMethodDescription = null;
+        $list->setMembershipTierOrder(null);
+        $list->membershipPriorityMode = null;
+        $list->setReservedMembershipPlaces(null);
+        $list->setCohortTierOrder(null);
+        $list->setProgramTypeOrder(null);
+        $list->organisingCommitteePlaces = null;
+
+        foreach ($list->getRoles()->toArray() as $role) {
+            $list->removeRole($role);
+        }
+
+        foreach ($list->getFields()->toArray() as $field) {
+            $list->removeField($field);
+        }
     }
 
     /**

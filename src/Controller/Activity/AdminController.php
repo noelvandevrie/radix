@@ -986,6 +986,16 @@ class AdminController extends AbstractController
             );
         }
 
+        if ($signupList->isExternal()) {
+            return $this->flashAndBackToSignups(
+                $activity,
+                AlertTypes::Warning->value,
+                $this->translator->trans(
+                    'This sign-up list links to an external website, so you cannot add subscribers here.',
+                ),
+            );
+        }
+
         // Externals must never land on a members-only list (the public guest path rejects this too).
         if ($signupList->onlyGEWIS) {
             return $this->flashAndBackToSignups(

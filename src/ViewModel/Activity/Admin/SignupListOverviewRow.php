@@ -42,7 +42,7 @@ final readonly class SignupListOverviewRow
         TranslatorInterface $translator,
     ): self {
         $steps = [];
-        foreach (SignupListSection::order() as $section) {
+        foreach (SignupListSection::orderFor($list) as $section) {
             $step = ActivityFlowType::listStep(
                 $list,
                 $section,
@@ -86,6 +86,12 @@ final readonly class SignupListOverviewRow
 
         if ($list->onlyGEWIS) {
             $chips[] = $translator->trans('Members only');
+        }
+
+        if ($list->isExternal()) {
+            $chips[] = $translator->trans('External sign-up');
+
+            return $chips;
         }
 
         if ($list->limitedCapacity) {

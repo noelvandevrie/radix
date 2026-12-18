@@ -296,6 +296,10 @@ final class SignupOverview
         $language = Languages::current();
         $memberships = [];
         foreach ($this->activity->getLiveSignupLists() as $signupList) {
+            if ($signupList->isExternal()) {
+                continue;
+            }
+
             foreach ($this->confirmedSignups($signupList) as $signup) {
                 $memberships[$signup->personKey()][] = [
                     'listId' => $signupList->id ?? 0,
@@ -1300,6 +1304,14 @@ final class SignupOverview
             return;
         }
 
+        $signupList = $this->findOwnedList($listId);
+        if (
+            null === $signupList
+            || $signupList->isExternal()
+        ) {
+            return;
+        }
+
         $this->attendanceListId = $listId;
         $this->filter = '';
     }
@@ -1321,7 +1333,10 @@ final class SignupOverview
         $this->assertAccess();
 
         $signupList = $this->findOwnedList($listId);
-        if (null === $signupList) {
+        if (
+            null === $signupList
+            || $signupList->isExternal()
+        ) {
             return;
         }
 
@@ -1720,6 +1735,10 @@ final class SignupOverview
     private function findOwnedSignup(int $signupId): ?Signup
     {
         foreach ($this->activity->getLiveSignupLists() as $signupList) {
+            if ($signupList->isExternal()) {
+                continue;
+            }
+
             foreach ($this->confirmedSignups($signupList) as $signup) {
                 if ($signup->id === $signupId) {
                     return $signup;

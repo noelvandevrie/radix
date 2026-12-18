@@ -329,6 +329,25 @@ final class ActivityRevisionClonerTest extends TestCase
         );
     }
 
+    public function testCopiesExternalUrlOntoTheDraftList(): void
+    {
+        $source = $this->approvedSource();
+        $sourceList = $source->getSignupLists()->getValues()[0];
+        $sourceList->externalUrl = 'https://example.org/external-form';
+
+        $draft = $this->cloner->cloneAsDraft($source);
+        self::assertInstanceOf(
+            ActivityRevision::class,
+            $draft,
+        );
+
+        $draftList = $draft->getSignupLists()->getValues()[0];
+        self::assertSame(
+            'https://example.org/external-form',
+            $draftList->externalUrl,
+        );
+    }
+
     private function assertCopiedNotShared(
         ActivityLocalisedText $source,
         ActivityLocalisedText $draft,

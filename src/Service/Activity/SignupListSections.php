@@ -113,21 +113,28 @@ final readonly class SignupListSections
             return [];
         }
 
+        $bothExternal = (null === $old || $old->isExternal())
+            && (null === $new || $new->isExternal());
+
         $basics = $this->basics(
             $old,
             $new,
             $comparable,
         );
-        $allocation = $this->allocation(
-            $old,
-            $new,
-            $comparable,
-        );
-        $questions = $this->questions(
-            $old,
-            $new,
-            $comparable,
-        );
+        $allocation = $bothExternal
+            ? []
+            : $this->allocation(
+                $old,
+                $new,
+                $comparable,
+            );
+        $questions = $bothExternal
+            ? []
+            : $this->questions(
+                $old,
+                $new,
+                $comparable,
+            );
 
         $group = new RevisionSectionGroup(
             $named->lineageId->toRfc4122(),
@@ -147,7 +154,7 @@ final readonly class SignupListSections
             ),
         );
 
-        return [
+        $sections = [
             new RevisionSection(
                 SignupListSection::Basics->keyFor($named),
                 SignupListSection::Basics,
@@ -155,22 +162,29 @@ final readonly class SignupListSections
                 group: $group,
                 description: SignupListSection::Basics->description($this->translator),
             ),
-            new RevisionSection(
-                SignupListSection::Allocation->keyFor($named),
-                SignupListSection::Allocation,
-                $allocation,
-                group: $group,
-                description: SignupListSection::Allocation->description($this->translator),
-            ),
-            new RevisionSection(
-                SignupListSection::Questions->keyFor($named),
-                SignupListSection::Questions,
-                [],
-                entries: $questions,
-                group: $group,
-                description: SignupListSection::Questions->description($this->translator),
-            ),
         ];
+
+        if ($bothExternal) {
+            return $sections;
+        }
+
+        $sections[] = new RevisionSection(
+            SignupListSection::Allocation->keyFor($named),
+            SignupListSection::Allocation,
+            $allocation,
+            group: $group,
+            description: SignupListSection::Allocation->description($this->translator),
+        );
+        $sections[] = new RevisionSection(
+            SignupListSection::Questions->keyFor($named),
+            SignupListSection::Questions,
+            [],
+            entries: $questions,
+            group: $group,
+            description: SignupListSection::Questions->description($this->translator),
+        );
+
+        return $sections;
     }
 
     /**
@@ -224,7 +238,36 @@ final readonly class SignupListSections
         ?SignupList $new,
         bool $comparable,
     ): array {
-        return [
+        $flags = [
+            [
+                t('Members only'),
+                $old?->onlyGEWIS,
+                $new?->onlyGEWIS,
+            ],
+        ];
+        if (
+            (
+                null !== $old
+                && !$old->isExternal()
+            )
+            || (
+                null !== $new
+                && !$new->isExternal()
+            )
+        ) {
+            $flags[] = [
+                t('Show the number of sign-ups to logged-out visitors'),
+                $old?->displaySubscribedNumber,
+                $new?->displaySubscribedNumber,
+            ];
+        }
+        $flags[] = [
+            t('Promoted'),
+            $old?->promoted,
+            $new?->promoted,
+        ];
+
+        $fields = [
             $this->localisedField(
                 t('Name'),
                 $old?->name,
@@ -247,27 +290,29 @@ final readonly class SignupListSections
             ),
             $this->flags(
                 t('Settings'),
-                [
-                    [
-                        t('Members only'),
-                        $old?->onlyGEWIS,
-                        $new?->onlyGEWIS,
-                    ],
-                    [
-                        t('Show the number of sign-ups to logged-out visitors'),
-                        $old?->displaySubscribedNumber,
-                        $new?->displaySubscribedNumber,
-                    ],
-                    [
-                        t('Promoted'),
-                        $old?->promoted,
-                        $new?->promoted,
-                    ],
-                ],
+                $flags,
                 $comparable,
                 t('None'),
             ),
         ];
+
+        if (
+            $this->uses(
+                $old,
+                $new,
+                static fn (SignupList $list): bool => $list->isExternal(),
+            )
+        ) {
+            $fields[] = $this->field(
+                t('External sign-up URL'),
+                RevisionFieldKind::Text,
+                $old?->externalUrl,
+                $new?->externalUrl,
+                $comparable,
+            );
+        }
+
+        return $fields;
     }
 
     /**

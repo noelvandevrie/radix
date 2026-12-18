@@ -20,7 +20,12 @@
                 {% else %}
                     <span class="badge badge-info">{{ 'Not yet open'|trans }}</span>
                 {% endif %}
-                {% if list.limitedCapacity %}
+                {% if list.isExternal %}
+                    <span class="badge badge-tag">
+                        <span class="fas fa-arrow-up-right-from-square me-1" aria-hidden="true"></span>
+                        {{ 'External sign-up'|trans }}
+                    </span>
+                {% elseif list.limitedCapacity %}
                     <span class="badge badge-warning">
                         {%- if list.capacity is not null -%}
                             {{ 'Limited capacity (%capacity%)'|trans({'%capacity%': list.capacity}) }}
@@ -66,7 +71,36 @@
         {# pt-0: the .collapse wrapper defeats the panel's `.panel-heading + .panel-body` zero-top-padding rule, so
            the body's top padding would otherwise double. #}
         <div class="panel-body pt-0">
-            {% if is_granted('ROLE_USER') %}
+            {% if list.isExternal %}
+                {% if list.cancelled %}
+                    <p class="text-danger mb-0">
+                        <span class="fas fa-ban"></span>
+                        {{ 'Sign-ups are closed because this activity has been cancelled.'|trans }}
+                    </p>
+                {% elseif list.isOpen %}
+                    {% if list.onlyGEWIS and not is_granted('ROLE_USER') %}
+                        <a class="btn btn-gewis-primary" href="{{ path('user_login') }}">
+                            {{ 'Log in to sign up'|trans }}
+                        </a>
+                        <p class="text-muted small mt-2 mb-0">
+                            {{ 'This external sign-up link is only visible to logged-in GEWIS members.'|trans }}
+                        </p>
+                    {% else %}
+                        <a class="btn btn-gewis-primary" href="{{ list.externalUrl }}"
+                           target="_blank" rel="noopener noreferrer">
+                            <span class="fas fa-arrow-up-right-from-square me-1" aria-hidden="true"></span>
+                            {{ 'Sign up on external platform'|trans }}
+                        </a>
+                        <p class="text-muted small mt-2 mb-0">
+                            {{ 'This link opens an external website. Sign-ups are not tracked on GEWISWEB.'|trans }}
+                        </p>
+                    {% endif %}
+                {% elseif list.isClosed %}
+                    <p class="text-muted mb-0">{{ 'Sign-ups are closed.'|trans }}</p>
+                {% else %}
+                    <p class="text-muted mb-0">{{ 'Sign-ups are not open yet.'|trans }}</p>
+                {% endif %}
+            {% elseif is_granted('ROLE_USER') %}
                 <twig:Activity:SignupList :signupList="list.listId" />
             {% else %}
                 {% if list.cancelled %}

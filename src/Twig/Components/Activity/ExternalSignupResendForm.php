@@ -149,6 +149,7 @@ final class ExternalSignupResendForm
     {
         if (
             $this->signupList->onlyGEWIS
+            || $this->signupList->isExternal()
             || $this->signupList->getActivity()->isFrozen()
             || $this->signupList->getActivity()->getLiveRevision() !== $this->signupList->revision
         ) {

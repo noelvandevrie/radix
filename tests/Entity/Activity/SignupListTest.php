@@ -660,6 +660,7 @@ final class SignupListTest extends TestCase
                 'closeDate',
                 'onlyGEWIS',
                 'displaySubscribedNumber',
+                'externalUrl',
                 'limitedCapacity',
                 'capacity',
                 'allocationMethod',
@@ -736,6 +737,7 @@ final class SignupListTest extends TestCase
                 'closeDate',
                 'onlyGEWIS',
                 'displaySubscribedNumber',
+                'externalUrl',
                 'limitedCapacity',
                 'capacity',
                 'allocationMethod',
@@ -799,6 +801,27 @@ final class SignupListTest extends TestCase
             ],
             $gdpr['roles'],
         );
+    }
+
+    public function testExternalListReportsExternalAndNeverDrawsAutomatically(): void
+    {
+        $list = $this->list(
+            '-1 hour',
+            '+1 day',
+        );
+        self::assertFalse($list->isExternal());
+
+        $list->externalUrl = '   ';
+        self::assertFalse($list->isExternal());
+
+        $list->externalUrl = 'https://example.org/signup';
+        $list->limitedCapacity = true;
+        $list->capacity = 10;
+        $list->allocationMethod = AllocationMethod::FirstComeFirstServed;
+
+        self::assertTrue($list->isExternal());
+        self::assertNull($list->getAutoDrawAt());
+        self::assertFalse($list->isAutoDrawDue());
     }
 
     private function list(

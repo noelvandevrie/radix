@@ -36,7 +36,7 @@ final class SignupListRule
         $position = 0;
         foreach ($revision->getSignupLists() as $list) {
             ++$position;
-            foreach (SignupListSection::order() as $section) {
+            foreach (SignupListSection::orderFor($list) as $section) {
                 if (
                     $section->isFilledIn(
                         $list,

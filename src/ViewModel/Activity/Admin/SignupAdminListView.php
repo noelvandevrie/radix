@@ -84,6 +84,8 @@ final readonly class SignupAdminListView
         public bool $hasPriority = false,
         public array $priorityOrders = [],
         public array $reservedPlaces = [],
+        public bool $isExternal = false,
+        public ?string $externalUrl = null,
     ) {
     }
 
@@ -397,6 +399,8 @@ final readonly class SignupAdminListView
                 $signupList,
                 $translator,
             ),
+            isExternal: $signupList->isExternal(),
+            externalUrl: $signupList->externalUrl,
         );
     }
 

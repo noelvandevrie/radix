@@ -52,6 +52,7 @@ class SignupListRepository extends ServiceEntityRepository
                 'a.liveRevision = r',
             )
             ->where('sl.remindedAt IS NULL')
+            ->andWhere('sl.externalUrl IS NULL')
             ->andWhere('a.cancelledAt IS NULL')
             ->andWhere('a.unpublishedAt IS NULL')
             ->andWhere('sl.openDate <= :now')
@@ -94,6 +95,7 @@ class SignupListRepository extends ServiceEntityRepository
                 'a.liveRevision = r',
             )
             ->where('sl.drawnAt IS NULL')
+            ->andWhere('sl.externalUrl IS NULL')
             // A cancelled or unpublished activity has all sign-up interaction frozen, automated draws included.
             ->andWhere('a.cancelledAt IS NULL')
             ->andWhere('a.unpublishedAt IS NULL')

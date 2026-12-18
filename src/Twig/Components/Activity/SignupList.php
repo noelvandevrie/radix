@@ -229,6 +229,7 @@ final class SignupList
     {
         return $this->signupList->getActivity()->getLiveRevision() === $this->signupList->revision
             && !$this->signupList->getActivity()->isFrozen()
+            && !$this->signupList->isExternal()
             && $this->signupList->isOpen();
     }
 

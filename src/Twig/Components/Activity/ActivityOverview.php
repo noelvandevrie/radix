@@ -385,7 +385,10 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
             }
 
             foreach ($activity->getLiveSignupLists() as $list) {
-                if (null === $list->id) {
+                if (
+                    null === $list->id
+                    || $list->isExternal()
+                ) {
                     continue;
                 }
 

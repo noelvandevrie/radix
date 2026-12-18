@@ -179,7 +179,8 @@ final readonly class DrawManager
         AllocationMethod $method,
         bool $requireDue,
     ): bool {
-        $allowed = $list->limitedCapacity
+        $allowed = !$list->isExternal()
+            && $list->limitedCapacity
             && null !== $list->capacity
             && $list->capacity >= 1
             && $list->allocationMethod === $method

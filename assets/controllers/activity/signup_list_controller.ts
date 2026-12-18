@@ -25,6 +25,7 @@ export default class extends Controller {
         'limited', 'capacity', 'methodBlock', 'method',
         'conditional', 'rule', 'cutoffAt', 'durationHours', 'external', 'custom',
         'priority', 'mode', 'membershipPlaces', 'required',
+        'externalUrl', 'internalOnly',
     ];
 
     declare readonly hasLimitedTarget: boolean;
@@ -35,6 +36,8 @@ export default class extends Controller {
     declare readonly ruleTarget: HTMLSelectElement;
     declare readonly hasModeTarget: boolean;
     declare readonly modeTarget: HTMLSelectElement;
+    declare readonly hasExternalUrlTarget: boolean;
+    declare readonly externalUrlTarget: HTMLInputElement;
     declare readonly requiredTargets: (HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement)[];
 
     connect(): void {
@@ -42,6 +45,7 @@ export default class extends Controller {
     }
 
     apply(): void {
+        const external = this.hasExternalUrlTarget && '' !== this.externalUrlTarget.value.trim();
         const limited = this.hasLimitedTarget && this.limitedTarget.checked;
         const method = this.hasMethodTarget ? this.methodTarget.value : '';
         const rule = this.hasRuleTarget ? this.ruleTarget.value : '';
@@ -49,6 +53,7 @@ export default class extends Controller {
         const mode = this.hasModeTarget ? this.modeTarget.value : '';
         const allocates = limited && ('first-come-first-served' === method || 'conditional-draw' === method);
 
+        this.setHidden('internalOnly', external);
         this.setHidden('capacity', !limited);
         this.setHidden('methodBlock', !limited);
         this.setHidden('conditional', !conditional);

@@ -32,6 +32,20 @@ enum SignupListSection: string implements TranslatableInterface
     }
 
     /**
+     * An external sign-up list does not collect answers or allocate places on radix, so only its basics apply.
+     *
+     * @return list<self>
+     */
+    public static function orderFor(SignupList $list): array
+    {
+        if ($list->isExternal()) {
+            return [self::Basics];
+        }
+
+        return self::order();
+    }
+
+    /**
      * The one key a list's section has, as the step the form edits it on and the section the review shows it in.
      */
     public function keyFor(SignupList $list): string

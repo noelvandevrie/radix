@@ -96,6 +96,7 @@ final readonly class ActivityRevisionCloner extends AbstractRevisionCloner
         $list->closeDate = $source->closeDate;
         $list->onlyGEWIS = $source->onlyGEWIS;
         $list->displaySubscribedNumber = $source->displaySubscribedNumber;
+        $list->externalUrl = $source->externalUrl;
         $list->limitedCapacity = $source->limitedCapacity;
         $list->capacity = $source->capacity;
         // Snapshot the draw lock + its audit (and presence, below) at clone time so a fresh draft opens showing the

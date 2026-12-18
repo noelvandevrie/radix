@@ -114,6 +114,13 @@ final class SignupListTypeTest extends TypeTestCase
             SignupListSection::Basics,
             $this->listWithSignUp(),
         );
+        self::assertTrue(
+            $this->isDisabled(
+                $basics,
+                'externalUrl',
+            ),
+            'Expected "externalUrl" to be frozen once the list has sign-ups.',
+        );
         foreach (
             [
                 'closeDate',
@@ -147,6 +154,85 @@ final class SignupListTypeTest extends TypeTestCase
                 'allocationMethod',
             ),
             'A list without sign-ups must keep its allocation method editable.',
+        );
+    }
+
+    public function testSettingExternalUrlClearsInapplicableSettings(): void
+    {
+        $list = $this->list();
+        $list->displaySubscribedNumber = true;
+        $list->limitedCapacity = true;
+        $list->capacity = 20;
+        $list->allocationMethod = AllocationMethod::ExternalParty;
+        $list->externalPolicyUrl = 'https://example.org/policy';
+        $list->externalForceOrdering = true;
+        $list->externalPaymentByExternal = true;
+        $list->organisingCommitteePlaces = 2;
+
+        $form = $this->section(
+            SignupListSection::Basics,
+            $list,
+        );
+        $form->submit([
+            'name' => [
+                'valueNL' => 'Naam',
+                'valueEN' => 'Name',
+            ],
+            'openDate' => '2026-06-01T12:00',
+            'closeDate' => '2026-06-02T12:00',
+            'onlyGEWIS' => '1',
+            'displaySubscribedNumber' => '1',
+            'promoted' => '',
+            'externalUrl' => 'https://example.org/form',
+        ]);
+
+        self::assertTrue($form->isValid());
+        self::assertTrue($list->isExternal());
+        self::assertSame(
+            'https://example.org/form',
+            $list->externalUrl,
+        );
+        self::assertFalse($list->displaySubscribedNumber);
+        self::assertFalse($list->limitedCapacity);
+        self::assertNull($list->capacity);
+        self::assertSame(
+            AllocationMethod::FirstComeFirstServed,
+            $list->allocationMethod,
+        );
+        self::assertNull($list->externalPolicyUrl);
+        self::assertFalse($list->externalForceOrdering);
+        self::assertFalse($list->externalPaymentByExternal);
+        self::assertNull($list->organisingCommitteePlaces);
+    }
+
+    public function testInvalidExternalUrlIsRejectedWithoutClearingSettings(): void
+    {
+        $list = $this->list();
+        $list->limitedCapacity = true;
+        $list->capacity = 20;
+
+        $form = $this->section(
+            SignupListSection::Basics,
+            $list,
+        );
+        $form->submit([
+            'name' => [
+                'valueNL' => 'Naam',
+                'valueEN' => 'Name',
+            ],
+            'openDate' => '2026-06-01T12:00',
+            'closeDate' => '2026-06-02T12:00',
+            'onlyGEWIS' => '1',
+            'displaySubscribedNumber' => '',
+            'promoted' => '',
+            'externalUrl' => 'javascript:alert(1)',
+        ]);
+
+        self::assertFalse($form->isValid());
+        self::assertTrue($list->limitedCapacity);
+        self::assertSame(
+            20,
+            $list->capacity,
         );
     }
 

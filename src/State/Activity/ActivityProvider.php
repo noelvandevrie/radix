@@ -289,12 +289,18 @@ final readonly class ActivityProvider implements ProviderInterface
             $closeDate = $signupList->closeDate;
             assert(null !== $openDate && null !== $closeDate);
 
+            $isExternal = $signupList->isExternal();
+
             $signupLists[] = [
                 'id' => $id,
                 'name' => $this->text($signupList->name),
                 'openDate' => $openDate->format(DateTimeInterface::ATOM),
                 'closeDate' => $closeDate->format(DateTimeInterface::ATOM),
                 'onlyGEWIS' => $signupList->onlyGEWIS,
+                'isExternal' => $isExternal,
+                'externalUrl' => $isExternal && !$signupList->onlyGEWIS
+                    ? $signupList->externalUrl
+                    : null,
                 'limitedCapacity' => $signupList->limitedCapacity,
                 'capacity' => $signupList->capacity,
             ];

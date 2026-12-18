@@ -119,35 +119,47 @@
                                         {% endif %}
                                     </span>
                                 </span>
-                                <span class="d-flex align-items-baseline gap-2">
-                                    {% if view.limitedCapacity %}
-                                        <span class="fs-5 fw-bold">{{ view.admittedCount }} / {{ view.capacity ?? '?' }}</span>
-                                        <span class="stat-note">{{ 'admitted of %count% sign-ups'|trans({'%count%': view.subscriberCount}) }}</span>
-                                    {% else %}
-                                        <span class="fs-5 fw-bold">{{ view.subscriberCount }}</span>
-                                        <span class="stat-note">{{ 'sign-ups'|trans }}</span>
-                                    {% endif %}
-                                </span>
-                                <div class="progress" role="progressbar" style="height: 0.3rem"
-                                     aria-valuenow="{{ view.admittedShare }}" aria-valuemin="0" aria-valuemax="100">
-                                    <div class="progress-bar{{ view.limitedCapacity ? '' : ' bg-success' }}" style="width: {{ view.admittedShare }}%"></div>
-                                    <div class="progress-bar bg-warning" style="width: {{ view.waitingShare }}%"></div>
-                                </div>
-                                <span class="stat-note{{ view.limitedCapacity and placesLeft > 0 and view.waitingCount > 0 ? ' text-gewis-primary' }}">
-                                    {% if not view.limitedCapacity %}
-                                        {{ 'Unlimited, everybody is in'|trans }}
-                                    {% elseif not view.drawLocked and not view.allocationMethod.isManual %}
-                                        {{ 'Not drawn yet'|trans }}
-                                    {% elseif placesLeft > 0 and view.waitingCount > 0 %}
-                                        {{ '%places% places left, %waiting% waiting'|trans({'%places%': placesLeft, '%waiting%': view.waitingCount}) }}
-                                    {% elseif view.waitingCount > 0 %}
-                                        {{ 'Full, %count% on the waiting list'|trans({'%count%': view.waitingCount}) }}
-                                    {% elseif placesLeft < 0 %}
-                                        {{ 'Overbooked by %count%'|trans({'%count%': -placesLeft}) }}
-                                    {% else %}
-                                        {{ '%count% places left'|trans({'%count%': placesLeft}) }}
-                                    {% endif %}
-                                </span>
+                                {% if view.isExternal %}
+                                    <span class="d-flex align-items-baseline gap-2">
+                                        <span class="fs-6 fw-bold">
+                                            <span class="fas fa-arrow-up-right-from-square me-1" aria-hidden="true"></span>
+                                            {{ 'External sign-up'|trans }}
+                                        </span>
+                                    </span>
+                                    <span class="stat-note">
+                                        {{ view.onlyGEWIS ? 'GEWIS members only'|trans : 'Everybody, members and externals'|trans }}
+                                    </span>
+                                {% else %}
+                                    <span class="d-flex align-items-baseline gap-2">
+                                        {% if view.limitedCapacity %}
+                                            <span class="fs-5 fw-bold">{{ view.admittedCount }} / {{ view.capacity ?? '?' }}</span>
+                                            <span class="stat-note">{{ 'admitted of %count% sign-ups'|trans({'%count%': view.subscriberCount}) }}</span>
+                                        {% else %}
+                                            <span class="fs-5 fw-bold">{{ view.subscriberCount }}</span>
+                                            <span class="stat-note">{{ 'sign-ups'|trans }}</span>
+                                        {% endif %}
+                                    </span>
+                                    <div class="progress" role="progressbar" style="height: 0.3rem"
+                                         aria-valuenow="{{ view.admittedShare }}" aria-valuemin="0" aria-valuemax="100">
+                                        <div class="progress-bar{{ view.limitedCapacity ? '' : ' bg-success' }}" style="width: {{ view.admittedShare }}%"></div>
+                                        <div class="progress-bar bg-warning" style="width: {{ view.waitingShare }}%"></div>
+                                    </div>
+                                    <span class="stat-note{{ view.limitedCapacity and placesLeft > 0 and view.waitingCount > 0 ? ' text-gewis-primary' }}">
+                                        {% if not view.limitedCapacity %}
+                                            {{ 'Unlimited, everybody is in'|trans }}
+                                        {% elseif not view.drawLocked and not view.allocationMethod.isManual %}
+                                            {{ 'Not drawn yet'|trans }}
+                                        {% elseif placesLeft > 0 and view.waitingCount > 0 %}
+                                            {{ '%places% places left, %waiting% waiting'|trans({'%places%': placesLeft, '%waiting%': view.waitingCount}) }}
+                                        {% elseif view.waitingCount > 0 %}
+                                            {{ 'Full, %count% on the waiting list'|trans({'%count%': view.waitingCount}) }}
+                                        {% elseif placesLeft < 0 %}
+                                            {{ 'Overbooked by %count%'|trans({'%count%': -placesLeft}) }}
+                                        {% else %}
+                                            {{ '%count% places left'|trans({'%count%': placesLeft}) }}
+                                        {% endif %}
+                                    </span>
+                                {% endif %}
                             </div>
                         </button>
                     </div>
@@ -156,6 +168,51 @@
         {% endif %}
 
         <div class="panel mb-3">
+            {% if not people and list and list.isExternal %}
+                <div class="panel-body d-flex flex-column gap-3">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="h5 mb-0 d-flex align-items-center gap-2">
+                            {{ list.name }}
+                            {% if list.promoted %}
+                                <span class="fas fa-star text-warning small" title="{{ 'Promoted'|trans }}"></span>
+                            {% endif %}
+                        </span>
+                        {% if list.isOpen %}
+                            <span class="badge badge-success">{{ 'Open'|trans }}</span>
+                        {% elseif list.isClosed %}
+                            <span class="badge badge-danger">{{ 'Closed'|trans }}</span>
+                        {% else %}
+                            <span class="badge badge-info">{{ 'Not yet open'|trans }}</span>
+                        {% endif %}
+                        <span class="badge badge-tag">
+                            <span class="fas fa-arrow-up-right-from-square me-1" aria-hidden="true"></span>
+                            {{ 'External sign-up'|trans }}
+                        </span>
+                    </div>
+
+                    <dl class="row mb-0 small">
+                        <dt class="col-sm-4 col-lg-3">{{ 'Sign-up window'|trans }}</dt>
+                        <dd class="col-sm-8 col-lg-9 mb-1">
+                            {{ list.openDate|format_datetime(pattern: dateFormat, locale: app.request.locale) }}
+                            -
+                            {{ list.closeDate|format_datetime(pattern: dateFormat, locale: app.request.locale) }}
+                        </dd>
+                        <dt class="col-sm-4 col-lg-3">{{ 'Who may sign up'|trans }}</dt>
+                        <dd class="col-sm-8 col-lg-9 mb-1">{{ list.onlyGEWIS ? 'GEWIS members only'|trans : 'Everybody, members and externals'|trans }}</dd>
+                        <dt class="col-sm-4 col-lg-3">{{ 'External sign-up URL'|trans }}</dt>
+                        <dd class="col-sm-8 col-lg-9 mb-0">
+                            <a href="{{ list.externalUrl }}" target="_blank" rel="noopener noreferrer">
+                                {{ list.externalUrl }}
+                                <span class="fas fa-arrow-up-right-from-square ms-1 small" aria-hidden="true"></span>
+                            </a>
+                        </dd>
+                    </dl>
+
+                    <div class="alert alert-secondary py-2 small mb-0">
+                        {{ 'Sign-ups for this list are handled on an external website, so there are no subscribers to manage here.'|trans }}
+                    </div>
+                </div>
+            {% else %}
             {% if not people and list %}
                 {% set isManual = list.allocationMethod.isManual %}
                 {% set isFcfs = list.allocationMethod.value == 'first-come-first-served' %}
@@ -863,6 +920,7 @@
                     {% endif %}
                 </div>
             </div>
+            {% endif %}
         </div>
     {% endif %}
 </div>

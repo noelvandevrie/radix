@@ -17,6 +17,7 @@ use App\Service\Activity\SignupListSections;
 use App\ViewModel\Application\Review\RevisionChangeKind;
 use App\ViewModel\Application\Review\RevisionEntryOption;
 use App\ViewModel\Application\Review\RevisionField;
+use App\ViewModel\Application\Review\RevisionFlag;
 use App\ViewModel\Application\Review\RevisionSection;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
@@ -25,6 +26,7 @@ use Symfony\Component\Uid\Uuid;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function array_map;
+use function count;
 
 /**
  * The review screen's view of an activity's sign-up lists. A list is matched to the one it descends from by lineage
@@ -114,6 +116,71 @@ final class SignupListSectionsTest extends TestCase
             $previous,
         );
 
+        self::assertSame(
+            RevisionChangeKind::Changed,
+            $sections[0]->group?->kind,
+        );
+    }
+
+    public function testAnExternalListOnlyShowsBasicsWithItsExternalUrl(): void
+    {
+        $list = $this->list(Uuid::v4());
+        $list->externalUrl = 'https://example.org/signup';
+
+        $sections = $this->describe(
+            $this->revision($list),
+            null,
+        );
+        $translator = $this->translator();
+
+        self::assertCount(
+            1,
+            $sections,
+        );
+        self::assertSame(
+            'Basics',
+            $sections[0]->heading->trans($translator),
+        );
+        self::assertSame(
+            'https://example.org/signup',
+            $sections[0]->fields[count($sections[0]->fields) - 1]->value()->new,
+        );
+        $flags = $sections[0]->fields[3]->value()->new;
+        self::assertIsArray($flags);
+        $labels = [];
+        foreach ($flags as $flag) {
+            self::assertInstanceOf(
+                RevisionFlag::class,
+                $flag,
+            );
+            $labels[] = $flag->label->trans($translator);
+        }
+
+        self::assertSame(
+            [
+                'Members only',
+                'Promoted',
+            ],
+            $labels,
+        );
+    }
+
+    public function testTransitioningBetweenInternalAndExternalKeepsAllThreeSections(): void
+    {
+        $lineage = Uuid::v4();
+        $old = $this->list($lineage);
+        $new = $this->list($lineage);
+        $new->externalUrl = 'https://example.org/signup';
+
+        $sections = $this->describe(
+            $this->revision($new),
+            $this->revision($old),
+        );
+
+        self::assertCount(
+            3,
+            $sections,
+        );
         self::assertSame(
             RevisionChangeKind::Changed,
             $sections[0]->group?->kind,
